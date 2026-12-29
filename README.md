@@ -14,7 +14,6 @@
 - `ch01-.../` … `ch17-.../` — one folder per chapter, each with
   `chNN_slug.sql` (the chapter's SQL code blocks, extracted in order)
   and, where available, `chNN_slug.ipynb`.
-- The 7 original notebooks also remain at this top level (`01-...ipynb` … `07-...ipynb`).
 
 ## Notebook mapping (7 notebooks → chapters)
 | Notebook | Chapter folder(s) |
