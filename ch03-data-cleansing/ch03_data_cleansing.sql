@@ -1,8 +1,9 @@
 -- Chapter 3. Data cleansing: missing, duplicate, and non-standard data
 -- Practical Data Analytics with SQL and Python — companion SQL
--- Dialect: Presto/Trino flavor as in the book; most statements also run in DuckDB.
--- Run setup/00_schema.sql and setup/01_seed_data.sql first for the campaign tables.
--- Extracted verbatim from the chapter's SQL code blocks, in order.
+-- Dialect: Presto/Trino flavor as in the book, adapted where noted so every
+-- statement also runs in DuckDB (book version kept in comments).
+-- Run setup/00_schema.sql, setup/01_seed_data.sql, and
+-- setup/02_seed_chapter_tables.sql first.
 
 SELECT
   COUNT(1)                                  AS rows_total,
@@ -15,7 +16,9 @@ SELECT
   SUM(CASE WHEN revenue = 0 THEN 1 ELSE 0 END) AS revenue_zero
 FROM customers;
 
-COUNT(email) * 1.0 / COUNT(1) AS email_fill_rate
+-- Book shows this as a bare expression fragment; wrapped in a full SELECT:
+SELECT COUNT(email) * 1.0 / COUNT(1) AS email_fill_rate
+FROM customers;
 
 SELECT COUNT(1) AS n_rows,
        COUNT(customer_id) * 1.0 / COUNT(1) AS customer_id_fill_rate,
@@ -41,16 +44,21 @@ UNPIVOT (fill_rate FOR column_name IN
   (customer_id, email, phone, age, channel, signup_date))
 ORDER BY fill_rate;
 
--- usable fill rate: present AND not empty/placeholder (Presto/Trino COUNT_IF)
-COUNT_IF(channel IS NOT NULL
-         AND TRIM(channel) <> ''
-         AND LOWER(TRIM(channel)) NOT IN ('na', 'n/a', 'null', 'unknown'))
-  * 1.0 / COUNT(1) AS channel_usable_fill_rate,
+-- usable fill rate: present AND not empty/placeholder (Presto/Trino COUNT_IF;
+-- DuckDB also supports count_if). Book shows bare fragments; full SELECT:
+SELECT
+  COUNT_IF(channel IS NOT NULL
+           AND TRIM(channel) <> ''
+           AND LOWER(TRIM(channel)) NOT IN ('na', 'n/a', 'null', 'unknown'))
+    * 1.0 / COUNT(1) AS channel_usable_fill_rate,
+  -- numeric version: present AND in a sensible range
+  COUNT_IF(age BETWEEN 1 AND 120) * 1.0 / COUNT(1) AS age_usable_fill_rate
+FROM customers;
 
--- numeric version: present AND in a sensible range
-COUNT_IF(age BETWEEN 1 AND 120) * 1.0 / COUNT(1) AS age_usable_fill_rate
-
-CASE WHEN age <= 0 OR age > 120 THEN NULL ELSE age END AS age_clean
+-- Book fragment: CASE WHEN age <= 0 OR age > 120 THEN NULL ELSE age END
+SELECT customer_id, age,
+       CASE WHEN age <= 0 OR age > 120 THEN NULL ELSE age END AS age_clean
+FROM customers;
 
 -- exact duplicates
 SELECT date, channel, spend, COUNT(1) AS n

@@ -4,6 +4,13 @@
 - `setup/00_schema.sql` + `setup/01_seed_data.sql` — create and populate the 4 campaign tables
   (spend, ads, visits, conversions; 5 days × Search/Social, exact book numbers).
   Presto/Trino flavor, DuckDB-compatible, idempotent. Run these first.
+- `setup/02_seed_chapter_tables.sql` — create and populate every other table the
+  chapter SQL references (`customers`, `boston`, `borrowers`, `orders`,
+  `user_events`, `events`, `experiment_sessions`, `applications`, …), so every
+  chapter .sql runs standalone. DuckDB dialect, idempotent. Where the book
+  gives exact example numbers the seed reproduces them; elsewhere the rows are
+  deterministic synthetic data (the `boston` table approximates the book's
+  summary statistics — it is not the original dataset).
 - `ch01-.../` … `ch17-.../` — one folder per chapter, each with
   `chNN_slug.sql` (the chapter's SQL code blocks, extracted in order)
   and, where available, `chNN_slug.ipynb`.
@@ -24,5 +31,8 @@ Chapters 1, 4, 6, 10, 13, 16, 17 are SQL-only for now (README in each folder).
 Chapters 1, 11, 12 contain no standalone SQL code blocks in the book; their .sql files say so.
 
 ## Run
-SQL: run setup scripts, then the chapter .sql, in Presto/Trino or DuckDB.
+SQL: run the three setup scripts in order (`00`, `01`, `02`), then any chapter
+.sql, in DuckDB. Chapter SQL is Presto/Trino flavor as in the book; the few
+Presto-only constructs (`approx_percentile`, `element_at`, `SEQUENCE` spine)
+carry a DuckDB equivalent in place with the book version in comments.
 Notebook: upload the .ipynb to Google Colab and Run all.

@@ -1,14 +1,16 @@
 -- Chapter 4. Exploration I: distributions and summary statistics
 -- Practical Data Analytics with SQL and Python — companion SQL
--- Dialect: Presto/Trino flavor as in the book; most statements also run in DuckDB.
--- Run setup/00_schema.sql and setup/01_seed_data.sql first for the campaign tables.
--- Extracted verbatim from the chapter's SQL code blocks, in order.
+-- Dialect: Presto/Trino flavor as in the book, adapted where noted so every
+-- statement also runs in DuckDB (book version kept in comments).
+-- Run setup/00_schema.sql, setup/01_seed_data.sql, and
+-- setup/02_seed_chapter_tables.sql first.
 
 SELECT channel,
        COUNT(1)                          AS days,
        COUNT(spend)                      AS spend_non_null,
        AVG(spend)                        AS mean_spend,
-       approx_percentile(spend, 0.5)     AS median_spend,
+       -- DuckDB: approx_quantile (book/Presto: approx_percentile(spend, 0.5))
+       approx_quantile(spend, 0.5)       AS median_spend,
        STDDEV_SAMP(spend)                AS sd_spend,
        MIN(spend)                        AS min_spend,
        MAX(spend)                        AS max_spend
@@ -20,7 +22,9 @@ GROUP BY channel;
 SELECT COUNT(1)                                   AS n,
        COUNT(1) - COUNT(medv)                     AS medv_missing,
        AVG(medv)                                  AS mean_medv,
-       approx_percentile(medv, ARRAY[0.25, 0.5, 0.75, 0.9]) AS pcts,
+       -- DuckDB: approx_quantile + list literal
+       -- (book/Presto: approx_percentile(medv, ARRAY[0.25, 0.5, 0.75, 0.9]))
+       approx_quantile(medv, [0.25, 0.5, 0.75, 0.9]) AS pcts,
        STDDEV_SAMP(medv)                          AS sd_medv,
        MIN(medv)                                  AS min_medv,
        MAX(medv)                                  AS max_medv,
@@ -48,11 +52,15 @@ SELECT date, channel, spend, purchases,
 FROM joined_campaign
 ORDER BY channel, date;
 
+-- DuckDB spine via generate_series. Book/Presto version:
+--   FROM UNNEST(SEQUENCE(DATE '2026-11-02', DATE '2026-11-11',
+--                        INTERVAL '1' DAY)) AS t(d)
+--   CROSS JOIN UNNEST(ARRAY['Search', 'Social']) AS u(c)
 WITH spine AS (
-    SELECT d AS date, c AS channel
-    FROM UNNEST(SEQUENCE(DATE '2026-11-02', DATE '2026-11-11',
-                         INTERVAL '1' DAY)) AS t(d)
-    CROSS JOIN UNNEST(ARRAY['Search', 'Social']) AS u(c)
+    SELECT CAST(d AS DATE) AS date, c AS channel
+    FROM generate_series(DATE '2026-11-02', DATE '2026-11-11',
+                         INTERVAL 1 DAY) AS t(d)
+    CROSS JOIN UNNEST(['Search', 'Social']) AS u(c)
 ),
 daily AS (
     SELECT s.date, s.channel,

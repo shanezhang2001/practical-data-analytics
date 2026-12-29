@@ -1,8 +1,9 @@
 -- Chapter 5. Exploration II: correlation, scatter, and decile analysis
 -- Practical Data Analytics with SQL and Python — companion SQL
--- Dialect: Presto/Trino flavor as in the book; most statements also run in DuckDB.
--- Run setup/00_schema.sql and setup/01_seed_data.sql first for the campaign tables.
--- Extracted verbatim from the chapter's SQL code blocks, in order.
+-- Dialect: Presto/Trino flavor as in the book, adapted where noted so every
+-- statement also runs in DuckDB (book version kept in comments).
+-- Run setup/00_schema.sql, setup/01_seed_data.sql, and
+-- setup/02_seed_chapter_tables.sql first.
 
 SELECT corr(clicks, purchases) AS r_clicks_purchases,
        corr(spend, revenue)    AS r_spend_revenue,
@@ -30,7 +31,8 @@ SELECT decile,
        COUNT(1)        AS n,
        AVG(lstat)      AS avg_lstat,
        AVG(medv)       AS avg_medv,
-       approx_percentile(medv, 0.5) AS median_medv
+       -- DuckDB: approx_quantile (book/Presto: approx_percentile(medv, 0.5))
+       approx_quantile(medv, 0.5) AS median_medv
 FROM ranked
 GROUP BY decile
 ORDER BY decile;
@@ -89,23 +91,26 @@ SELECT decile, goods, bads, pct_good, pct_bad, woe, iv_contribution,
 FROM scored
 ORDER BY decile;
 
+-- DuckDB: approx_quantile + list indexing c.p[1].
+-- Book/Presto: approx_percentile(utilization, ARRAY[0.1, ..., 0.9])
+--              and c.p[1] .. c.p[9].
 WITH cuts AS (
-  SELECT approx_percentile(utilization,
-             ARRAY[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) AS p
+  SELECT approx_quantile(utilization,
+             [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) AS p
   FROM borrowers
 ),
 binned AS (
   SELECT b.*,
          CASE WHEN b.utilization IS NULL THEN NULL
-              WHEN b.utilization <= element_at(c.p, 1) THEN 0
-              WHEN b.utilization <= element_at(c.p, 2) THEN 1
-              WHEN b.utilization <= element_at(c.p, 3) THEN 2
-              WHEN b.utilization <= element_at(c.p, 4) THEN 3
-              WHEN b.utilization <= element_at(c.p, 5) THEN 4
-              WHEN b.utilization <= element_at(c.p, 6) THEN 5
-              WHEN b.utilization <= element_at(c.p, 7) THEN 6
-              WHEN b.utilization <= element_at(c.p, 8) THEN 7
-              WHEN b.utilization <= element_at(c.p, 9) THEN 8
+              WHEN b.utilization <= c.p[1] THEN 0
+              WHEN b.utilization <= c.p[2] THEN 1
+              WHEN b.utilization <= c.p[3] THEN 2
+              WHEN b.utilization <= c.p[4] THEN 3
+              WHEN b.utilization <= c.p[5] THEN 4
+              WHEN b.utilization <= c.p[6] THEN 5
+              WHEN b.utilization <= c.p[7] THEN 6
+              WHEN b.utilization <= c.p[8] THEN 7
+              WHEN b.utilization <= c.p[9] THEN 8
               ELSE 9 END AS decile
   FROM borrowers b CROSS JOIN cuts c
 )
