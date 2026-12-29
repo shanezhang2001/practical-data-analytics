@@ -1,0 +1,26 @@
+-- Chapter 9. A/B testing
+-- Practical Data Analytics with SQL and Python — companion SQL
+-- Dialect: Presto/Trino flavor as in the book; most statements also run in DuckDB.
+-- Run setup/00_schema.sql and setup/01_seed_data.sql first for the campaign tables.
+-- Extracted verbatim from the chapter's SQL code blocks, in order.
+
+SELECT variant,
+       COUNT(1)                          AS sessions,
+       SUM(purchased)                    AS purchases,
+       AVG(CAST(purchased AS DOUBLE))    AS cvr,
+       SUM(revenue) / COUNT(1)           AS revenue_per_session  -- guardrail
+FROM experiment_sessions
+GROUP BY variant;
+-- control: 10000 sessions, 420 purchases, cvr 0.0420
+-- variant: 10000 sessions, 485 purchases, cvr 0.0485
+
+SELECT region, period,
+       COUNT(1) AS sessions,
+       SUM(purchased) AS purchases,
+       AVG(CAST(purchased AS DOUBLE)) AS cvr
+FROM sessions
+WHERE period IN ('before', 'after')
+GROUP BY region, period;
+-- treated before 4.00%, treated after 4.80%
+-- control before 3.80%, control after 4.10%
+-- DiD = (4.80 - 4.00) - (4.10 - 3.80) = +0.50 points
