@@ -33,3 +33,17 @@ CREATE TABLE campaign_conversions (
     purchases BIGINT,
     revenue   DOUBLE
 );
+
+-- Joined view used by later chapters (one row per date x channel)
+DROP VIEW IF EXISTS joined_campaign;
+CREATE VIEW joined_campaign AS
+SELECT s.date, s.channel, s.spend,
+       COALESCE(a.impressions, 0) AS impressions,
+       COALESCE(a.clicks, 0)      AS clicks,
+       COALESCE(v.sessions, 0)    AS sessions,
+       COALESCE(c.purchases, 0)   AS purchases,
+       COALESCE(c.revenue, 0.0)   AS revenue
+FROM campaign_spend s
+LEFT JOIN campaign_ads a ON a.date = s.date AND a.channel = s.channel
+LEFT JOIN campaign_visits v ON v.date = s.date AND v.channel = s.channel
+LEFT JOIN campaign_conversions c ON c.date = s.date AND c.channel = s.channel;

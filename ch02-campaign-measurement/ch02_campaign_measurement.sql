@@ -4,16 +4,16 @@
 -- Run setup/00_schema.sql and setup/01_seed_data.sql first for the campaign tables.
 -- Extracted verbatim from the chapter's SQL code blocks, in order.
 
-CREATE TABLE campaign_spend (
+CREATE TABLE IF NOT EXISTS campaign_spend (
   date DATE, channel VARCHAR, spend DOUBLE
 );
-CREATE TABLE ad_delivery (
+CREATE TABLE IF NOT EXISTS ad_delivery (
   date DATE, channel VARCHAR, impressions BIGINT, clicks BIGINT
 );
-CREATE TABLE website_visits (
+CREATE TABLE IF NOT EXISTS website_visits (
   date DATE, channel VARCHAR, sessions BIGINT
 );
-CREATE TABLE conversions (
+CREATE TABLE IF NOT EXISTS conversions (
   date DATE, channel VARCHAR, purchases BIGINT, revenue DOUBLE
 );
 
