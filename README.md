@@ -1,10 +1,10 @@
 # Practical Data Analytics with SQL and Python — companion files
 
 ## Structure
-- `setup/00_schema.sql` + `setup/01_seed_data.sql` — create and populate the 4 campaign tables
+- `00-setup/00_schema.sql` + `00-setup/01_seed_data.sql` — create and populate the 4 campaign tables
   (spend, ads, visits, conversions; 5 days × Search/Social, exact book numbers).
   Presto/Trino flavor, DuckDB-compatible, idempotent. Run these first.
-- `setup/02_seed_chapter_tables.sql` — create and populate every other table the
+- `00-setup/02_seed_chapter_tables.sql` — create and populate every other table the
   chapter SQL references (`customers`, `boston`, `borrowers`, `orders`,
   `user_events`, `events`, `experiment_sessions`, `applications`, …), so every
   chapter .sql runs standalone. DuckDB dialect, idempotent. Where the book
@@ -30,7 +30,7 @@ Chapters 1, 4, 6, 10, 13, 16, 17 are SQL-only for now (README in each folder).
 Chapters 1, 11, 12 contain no standalone SQL code blocks in the book; their .sql files say so.
 
 ## Run
-SQL: run the three setup scripts in order (`00`, `01`, `02`), then any chapter
+SQL: run the three 00-setup scripts in order (`00`, `01`, `02`), then any chapter
 .sql, in DuckDB. Chapter SQL is Presto/Trino flavor as in the book; the few
 Presto-only constructs (`approx_percentile`, `element_at`, `SEQUENCE` spine)
 carry a DuckDB equivalent in place with the book version in comments.
